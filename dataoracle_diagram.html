@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataOracle — How It Works</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@300;700;900&family=Instrument+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg:      #0f0e0c;
+  --surface: #1a1916;
+  --border:  #2e2c28;
+  --amber:   #f59e0b;
+  --amber2:  #fbbf24;
+  --blue:    #38bdf8;
+  --green:   #34d399;
+  --rose:    #fb7185;
+  --purple:  #a78bfa;
+  --text:    #f5f3ef;
+  --muted:   #78716c;
+  --light:   #d6d3d1;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  font-family: 'Instrument Sans', sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  padding: 48px 40px 60px;
+  overflow-x: hidden;
+}
+
+/* ── Header ── */
+.header {
+  text-align: center;
+  margin-bottom: 56px;
+  animation: fadeDown .6s ease both;
+}
+.header-eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--amber);
+  margin-bottom: 12px;
+}
+.header-title {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 900; line-height: 1.05;
+  color: var(--text);
+}
+.header-title span { color: var(--amber); }
+.header-sub {
+  margin-top: 14px; font-size: 16px; color: var(--light);
+  max-width: 560px; margin-inline: auto; line-height: 1.6;
+}
+
+/* ── Two-phase layout ── */
+.phases {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  max-width: 1200px;
+  margin: 0 auto 48px;
+}
+
+.phase {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+  animation: fadeUp .5s ease both;
+}
+.phase:nth-child(2) { animation-delay: .1s; }
+
+.phase-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 10px; font-weight: 700; letter-spacing: .15em;
+  text-transform: uppercase; padding: 4px 12px;
+  border-radius: 99px; margin-bottom: 20px;
+}
+.phase-label.index  { background: rgba(56,189,248,.12); color: var(--blue); border: 1px solid rgba(56,189,248,.2); }
+.phase-label.query  { background: rgba(245,158,11,.12); color: var(--amber); border: 1px solid rgba(245,158,11,.2); }
+
+.phase-title {
+  font-family: 'Fraunces', serif;
+  font-size: 22px; font-weight: 700;
+  margin-bottom: 8px; color: var(--text);
+}
+.phase-desc {
+  font-size: 13px; color: var(--muted); margin-bottom: 28px; line-height: 1.5;
+}
+
+/* ── Step cards ── */
+.steps { display: flex; flex-direction: column; gap: 10px; }
+
+.step {
+  display: flex; align-items: flex-start; gap: 14px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 16px;
+  transition: border-color .2s, transform .2s;
+  cursor: default;
+}
+.step:hover {
+  border-color: rgba(255,255,255,.12);
+  transform: translateX(4px);
+}
+
+.step-num {
+  width: 28px; height: 28px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.step-num.blue   { background: rgba(56,189,248,.15);  color: var(--blue); }
+.step-num.green  { background: rgba(52,211,153,.15);  color: var(--green); }
+.step-num.amber  { background: rgba(245,158,11,.15);  color: var(--amber); }
+.step-num.purple { background: rgba(167,139,250,.15); color: var(--purple); }
+.step-num.rose   { background: rgba(251,113,133,.15); color: var(--rose); }
+
+.step-body {}
+.step-name {
+  font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px;
+}
+.step-detail { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+.step-tag {
+  margin-left: auto; flex-shrink: 0;
+  font-size: 10px; font-weight: 600;
+  padding: 2px 8px; border-radius: 4px;
+  font-family: monospace; letter-spacing: .02em;
+}
+.tag-blue   { background: rgba(56,189,248,.12);  color: var(--blue); }
+.tag-green  { background: rgba(52,211,153,.12);  color: var(--green); }
+.tag-amber  { background: rgba(245,158,11,.12);  color: var(--amber); }
+.tag-purple { background: rgba(167,139,250,.12); color: var(--purple); }
+.tag-rose   { background: rgba(251,113,133,.12); color: var(--rose); }
+
+/* ── Arrow between phases ── */
+.phase-arrow {
+  display: none; /* hidden on desktop — visual separation is enough */
+}
+
+/* ── File types strip ── */
+.formats-section {
+  max-width: 1200px; margin: 0 auto 48px;
+  animation: fadeUp .5s .2s ease both;
+}
+.formats-title {
+  font-size: 11px; font-weight: 700; letter-spacing: .15em;
+  text-transform: uppercase; color: var(--muted);
+  text-align: center; margin-bottom: 16px;
+}
+.formats {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+}
+.fmt {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 14px;
+  font-size: 12.5px; color: var(--light);
+  transition: border-color .2s;
+}
+.fmt:hover { border-color: rgba(255,255,255,.2); }
+.fmt-icon { font-size: 16px; }
+.fmt-ext  { font-family: monospace; font-size: 11px; color: var(--muted); }
+
+/* ── Bottom callout ── */
+.callout {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  animation: fadeUp .5s .3s ease both;
+}
+.callout-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 24px 20px; text-align: center;
+}
+.callout-icon { font-size: 28px; margin-bottom: 10px; }
+.callout-title {
+  font-family: 'Fraunces', serif; font-size: 16px;
+  font-weight: 700; color: var(--text); margin-bottom: 6px;
+}
+.callout-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+/* ── Flow connector between the two phases ── */
+.connector {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0; margin: 0 auto 32px;
+  max-width: 1200px;
+  animation: fadeUp .5s .15s ease both;
+}
+.connector-line {
+  flex: 1; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--border), var(--amber), var(--border), transparent);
+}
+.connector-badge {
+  background: var(--amber); color: #1a1916;
+  font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; padding: 6px 16px; border-radius: 99px;
+  white-space: nowrap;
+}
+
+/* ── Animations ── */
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .phases   { grid-template-columns: 1fr; }
+  .callout  { grid-template-columns: 1fr; }
+  body      { padding: 32px 20px 48px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-eyebrow">Architecture Overview</div>
+  <div class="header-title">How <span>DataOracle</span> Works</div>
+  <div class="header-sub">A local RAG pipeline that searches your documents and answers questions using AI — nothing leaves your machine.</div>
+</div>
+
+<!-- File formats -->
+<div class="formats-section">
+  <div class="formats-title">Supported document types</div>
+  <div class="formats">
+    <div class="fmt"><span class="fmt-icon">📄</span> PDF <span class="fmt-ext">.pdf</span></div>
+    <div class="fmt"><span class="fmt-icon">📝</span> Word <span class="fmt-ext">.docx</span></div>
+    <div class="fmt"><span class="fmt-icon">📊</span> PowerPoint <span class="fmt-ext">.pptx</span></div>
+    <div class="fmt"><span class="fmt-icon">📗</span> Excel <span class="fmt-ext">.xlsx</span></div>
+    <div class="fmt"><span class="fmt-icon">📋</span> CSV <span class="fmt-ext">.csv</span></div>
+    <div class="fmt"><span class="fmt-icon">🗂</span> JSON <span class="fmt-ext">.json</span></div>
+    <div class="fmt"><span class="fmt-icon">📓</span> Markdown <span class="fmt-ext">.md</span></div>
+    <div class="fmt"><span class="fmt-icon">🌐</span> HTML <span class="fmt-ext">.html</span></div>
+  </div>
+</div>
+
+<!-- Two phase grid -->
+<div class="phases">
+
+  <!-- Phase 1: Indexing -->
+  <div class="phase">
+    <div class="phase-label index">⚙️ Phase 1 — Indexing  (done once)</div>
+    <div class="phase-title">Building the Knowledge Base</div>
+    <div class="phase-desc">Runs once when you add files. Converts all your documents into searchable vectors stored locally.</div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num blue">1</div>
+        <div class="step-body">
+          <div class="step-name">Load Documents</div>
+          <div class="step-detail">Read PDF, Word, Excel, PowerPoint, JSON, CSV and more from your <code>my_data/</code> folder</div>
+        </div>
+        <div class="step-tag tag-blue">File Readers</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num blue">2</div>
+        <div class="step-body">
+          <div class="step-name">Split into Chunks</div>
+          <div class="step-detail">Break text into 500-character overlapping pieces so each chunk is small enough to be meaningful</div>
+        </div>
+        <div class="step-tag tag-blue">500 chars / 50 overlap</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num green">3</div>
+        <div class="step-body">
+          <div class="step-name">Create Embeddings</div>
+          <div class="step-detail">Convert each chunk into a 384-number vector that captures its semantic meaning</div>
+        </div>
+        <div class="step-tag tag-green">all-MiniLM-L6-v2</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num green">4</div>
+        <div class="step-body">
+          <div class="step-name">Store in Vector DB</div>
+          <div class="step-detail">Save all vectors + original text locally in ChromaDB with cosine similarity indexing</div>
+        </div>
+        <div class="step-tag tag-green">ChromaDB</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 2: Querying -->
+  <div class="phase">
+    <div class="phase-label query">💬 Phase 2 — Querying  (every question)</div>
+    <div class="phase-title">Answering Your Questions</div>
+    <div class="phase-desc">Runs every time a user asks something. Finds relevant context and generates a grounded answer.</div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num amber">5</div>
+        <div class="step-body">
+          <div class="step-name">User Asks a Question</div>
+          <div class="step-detail">Business user types a question in plain English via the Streamlit chat interface</div>
+        </div>
+        <div class="step-tag tag-amber">Streamlit UI</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num amber">6</div>
+        <div class="step-body">
+          <div class="step-name">Embed the Question</div>
+          <div class="step-detail">The same embedding model converts the question into a vector so it can be compared against stored chunks</div>
+        </div>
+        <div class="step-tag tag-amber">Semantic Search</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num purple">7</div>
+        <div class="step-body">
+          <div class="step-name">Find Top 10 Matches</div>
+          <div class="step-detail">ChromaDB finds the 10 most semantically similar chunks from your documents using cosine similarity</div>
+        </div>
+        <div class="step-tag tag-purple">ChromaDB</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num rose">8</div>
+        <div class="step-body">
+          <div class="step-name">Generate Grounded Answer</div>
+          <div class="step-detail">Mistral reads the retrieved chunks as context and writes an answer citing the source document</div>
+        </div>
+        <div class="step-tag tag-rose">Mistral via Ollama</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Connector -->
+<div class="connector">
+  <div class="connector-line"></div>
+  <div class="connector-badge">🔒 100% Local — No data leaves your machine</div>
+  <div class="connector-line"></div>
+</div>
+
+<!-- Bottom callouts -->
+<div class="callout">
+  <div class="callout-card">
+    <div class="callout-icon">🧠</div>
+    <div class="callout-title">Why not just use an LLM directly?</div>
+    <div class="callout-desc">LLMs don't know your private documents. RAG injects your actual policies, schemas, and runbooks as context at query time — so answers are grounded in your data, not guesses.</div>
+  </div>
+  <div class="callout-card">
+    <div class="callout-icon">🔍</div>
+    <div class="callout-title">Why not just keyword search?</div>
+    <div class="callout-desc">Keyword search only matches exact words. Semantic search understands meaning — so "how do I name a boolean field" finds the rule about <code>is_ / has_ / can_</code> even without those exact words.</div>
+  </div>
+  <div class="callout-card">
+    <div class="callout-icon">🔒</div>
+    <div class="callout-title">Everything stays on your machine</div>
+    <div class="callout-desc">The embedding model, vector database, and LLM all run locally via Ollama. No API keys, no cloud calls, no data leaving your network.</div>
+  </div>
+</div>
+
+</body>
+</html>
