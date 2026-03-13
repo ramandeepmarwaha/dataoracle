@@ -1,0 +1,85 @@
+{
+  "business_glossary": {
+    "version": "1.0",
+    "last_updated": "2024-01-15",
+    "terms": [
+      {
+        "term": "Active Customer",
+        "definition": "A customer who has placed at least one order in the last 90 days.",
+        "owner": "Product",
+        "source_table": "cdm.orders"
+      },
+      {
+        "term": "Churn",
+        "definition": "A customer who was active in the previous 90-day period but has not placed an order in the current 90-day period.",
+        "owner": "Product",
+        "source_table": "cdm.orders"
+      },
+      {
+        "term": "Gross Revenue",
+        "definition": "Total value of completed and shipped orders before refunds, discounts, or fees.",
+        "owner": "Finance",
+        "formula": "SUM(total_amount) WHERE status IN ('COMPLETED','SHIPPED')"
+      },
+      {
+        "term": "Net Revenue",
+        "definition": "Gross revenue minus refunds and discount codes applied.",
+        "owner": "Finance",
+        "formula": "Gross Revenue - SUM(refund_amount) - SUM(discount_amount)"
+      },
+      {
+        "term": "Monthly Active Users (MAU)",
+        "definition": "Count of distinct users who had at least one session in the calendar month.",
+        "owner": "Analytics",
+        "formula": "COUNT(DISTINCT user_id) WHERE session_month = current_month"
+      },
+      {
+        "term": "Average Order Value (AOV)",
+        "definition": "Mean value of completed orders within a time period.",
+        "owner": "Finance",
+        "formula": "Gross Revenue / COUNT(DISTINCT order_id)"
+      },
+      {
+        "term": "Conversion Rate",
+        "definition": "Percentage of user sessions that resulted in a completed purchase.",
+        "owner": "Analytics",
+        "formula": "COUNT(orders) / COUNT(sessions) * 100"
+      },
+      {
+        "term": "Customer Lifetime Value (CLV)",
+        "definition": "Sum of all revenue attributed to a single customer since their first order.",
+        "owner": "Finance",
+        "formula": "SUM(total_amount) GROUP BY customer_id"
+      }
+    ]
+  },
+  "cdm_entities": {
+    "Customer": {
+      "description": "An individual or organization that has registered an account.",
+      "primary_key": "customer_id",
+      "table": "cdm.customers"
+    },
+    "Order": {
+      "description": "A completed purchase transaction linked to a customer.",
+      "primary_key": "order_id",
+      "foreign_keys": [
+        "customer_id \u2192 customers.customer_id"
+      ],
+      "table": "cdm.orders"
+    },
+    "Product": {
+      "description": "An item available for purchase in the catalog.",
+      "primary_key": "product_id",
+      "table": "cdm.products"
+    },
+    "OrderItem": {
+      "description": "A single line item within an order.",
+      "primary_key": "item_id",
+      "foreign_keys": [
+        "order_id \u2192 orders.order_id",
+        "product_id \u2192 products.product_id"
+      ],
+      "table": "cdm.order_items"
+    }
+  }
+}

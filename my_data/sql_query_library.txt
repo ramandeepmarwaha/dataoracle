@@ -1,0 +1,84 @@
+# DataOracle SQL Query Library
+# Approved queries for common analytics use cases
+
+## REVENUE QUERIES
+
+-- Daily Revenue
+SELECT 
+    DATE(order_date) AS date,
+    COUNT(DISTINCT order_id) AS total_orders,
+    SUM(total_amount) AS gross_revenue,
+    AVG(total_amount) AS avg_order_value
+FROM cdm.orders
+WHERE status IN ('COMPLETED', 'SHIPPED')
+AND order_date >= DATEADD(day, -30, CURRENT_DATE)
+GROUP BY DATE(order_date)
+ORDER BY date DESC;
+
+-- Revenue by Product Category
+SELECT 
+    p.category,
+    COUNT(DISTINCT oi.order_id) AS orders,
+    SUM(oi.quantity * oi.unit_price) AS revenue
+FROM cdm.order_items oi
+JOIN cdm.products p ON oi.product_id = p.product_id
+JOIN cdm.orders o ON oi.order_id = o.order_id
+WHERE o.status = 'COMPLETED'
+AND o.order_date >= DATE_TRUNC('month', CURRENT_DATE)
+GROUP BY p.category
+ORDER BY revenue DESC;
+
+## CUSTOMER QUERIES
+
+-- Active Customers (ordered in last 90 days)
+SELECT COUNT(DISTINCT customer_id) AS active_customers
+FROM cdm.orders
+WHERE order_date >= DATEADD(day, -90, CURRENT_DATE)
+AND status = 'COMPLETED';
+
+-- Top 10 Customers by Lifetime Value
+SELECT 
+    c.customer_id,
+    c.full_name,
+    COUNT(o.order_id) AS total_orders,
+    SUM(o.total_amount) AS lifetime_value
+FROM cdm.customers c
+JOIN cdm.orders o ON c.customer_id = o.customer_id
+WHERE o.status = 'COMPLETED'
+GROUP BY c.customer_id, c.full_name
+ORDER BY lifetime_value DESC
+LIMIT 10;
+
+-- Churn Analysis: Customers active in Q3 but not Q4
+SELECT COUNT(DISTINCT customer_id) AS churned_customers
+FROM cdm.orders
+WHERE customer_id IN (
+    SELECT DISTINCT customer_id FROM cdm.orders
+    WHERE order_date BETWEEN '2023-07-01' AND '2023-09-30'
+)
+AND customer_id NOT IN (
+    SELECT DISTINCT customer_id FROM cdm.orders
+    WHERE order_date BETWEEN '2023-10-01' AND '2023-12-31'
+);
+
+## DATA QUALITY QUERIES
+
+-- Find duplicate customers by email
+SELECT email, COUNT(*) as count
+FROM cdm.customers
+GROUP BY email
+HAVING COUNT(*) > 1
+ORDER BY count DESC;
+
+-- Orders with no matching customer (referential integrity check)
+SELECT o.order_id, o.customer_id
+FROM cdm.orders o
+LEFT JOIN cdm.customers c ON o.customer_id = c.customer_id
+WHERE c.customer_id IS NULL;
+
+-- PII fields audit: check for unmasked data in analytics schema
+SELECT table_name, column_name
+FROM information_schema.columns
+WHERE table_schema = 'analytics'
+AND column_name IN ('email', 'full_name', 'phone', 'date_of_birth', 'address')
+ORDER BY table_name;
