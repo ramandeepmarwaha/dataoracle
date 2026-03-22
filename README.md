@@ -23,6 +23,8 @@ DataOracle lets you:
 
 ## 🏗️ Architecture
 
+https://ramandeepmarwaha.github.io/dataoracle/dataoracle_diagram.html
+
 ```
 Your Documents (PDF/Word/Excel/PPT/JSON/CSV...)
         │
